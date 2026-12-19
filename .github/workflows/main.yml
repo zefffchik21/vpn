@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q vpn-2.zip -d proj
+      - run: unzip -q newvpn.zip -d proj
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
@@ -15,10 +15,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p app/libs
+          mkdir -p app/libs app/src/main/assets
           gh release download -R 2dust/AndroidLibXrayLite -p '*.aar' -D app/libs
           f=$(ls app/libs/*.aar | head -1)
           [ "$f" = app/libs/libv2ray.aar ] || mv "$f" app/libs/libv2ray.aar
+          curl -fL -o app/src/main/assets/geoip.dat https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geoip.dat
+          curl -fL -o app/src/main/assets/geosite.dat https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
       - run: gradle assembleDebug
         working-directory: proj
       - uses: actions/upload-artifact@v4
