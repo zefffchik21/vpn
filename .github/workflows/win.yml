@@ -1,1 +1,26 @@
-
+name: win
+on:
+  push:
+    paths: [win.zip]
+  workflow_dispatch:
+jobs:
+  b:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: 8.0.x}
+      - name: build
+        shell: pwsh
+        run: |
+          Expand-Archive win.zip -DestinationPath proj
+          dotnet publish proj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o out
+          Invoke-WebRequest https://github.com/XTLS/Xray-core/releases/latest/download/Xray-windows-64.zip -OutFile xray.zip
+          Expand-Archive xray.zip -DestinationPath xr
+          Copy-Item xr/xray.exe, xr/geoip.dat, xr/geosite.dat out/
+          Invoke-WebRequest https://www.wintun.net/builds/wintun-0.14.1.zip -OutFile wintun.zip
+          Expand-Archive wintun.zip -DestinationPath wt
+          Copy-Item wt/wintun/bin/amd64/wintun.dll out/
+          Get-ChildItem out
+      - uses: actions/upload-artifact@v4
+        with: {name: VpnWin, path: out}
